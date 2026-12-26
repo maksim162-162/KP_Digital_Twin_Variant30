@@ -1,10 +1,26 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #ifdef _WIN32
 #include <windows.h>
 #endif
 #include "file_io.h"
+
+// Входной файл выбирается из текущего каталога.
+int valid_filename(const char *filename)
+{
+    char lower[PATH_SIZE];
+    int i;
+
+    if (filename[0] == '\0' || strpbrk(filename, "/\\:") != NULL)
+        return 0;
+    for (i = 0; filename[i] != '\0'; i++)
+        lower[i] = (char)tolower((unsigned char)filename[i]);
+    lower[i] = '\0';
+    return strcmp(lower, "report.txt") != 0 &&
+           filename[i - 1] != ' ' && filename[i - 1] != '.';
+}
 
 int main(void)
 {
@@ -71,8 +87,7 @@ int main(void)
             status = read_line(stdin, line, PATH_SIZE);
             if (status == 0)
                 break;
-            if (status != 1 || line[0] == '\0' ||
-                strcmp(line, "report.txt") == 0)
+            if (status != 1 || !valid_filename(line))
                 fprintf(stderr, "Ошибка: недопустимое имя файла.\n");
             else
                 strcpy(filename, line);

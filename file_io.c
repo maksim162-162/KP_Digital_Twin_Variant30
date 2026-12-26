@@ -133,7 +133,8 @@ int process_file(const char *filename, Settings settings)
     write_statistics(output, statistics);
     printf("КОНЕЦ. Результаты: report.txt\n");
     fprintf(output, "КОНЕЦ\n");
-    if (fclose(output) != 0)
+    status = ferror(output);
+    if (fclose(output) != 0 || status)
     {
         fprintf(stderr, "Ошибка записи report.txt.\n");
         return 0;
