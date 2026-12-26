@@ -3,6 +3,7 @@
 #include <string.h>
 #include <math.h>
 #include "file_io.h"
+#include "statistics.h"
 
 int read_line(FILE *stream, char line[], int size)
 {
@@ -62,6 +63,8 @@ int process_file(const char *filename, Settings settings)
     FILE *input = fopen(filename, "r");
     FILE *output;
     double x, q, previous = 0.0, difference;
+    double values[MEASUREMENTS];
+    Statistics statistics;
     int i, status, normal = 0, warning = 0, alarm = 0;
     Control control;
 
@@ -95,6 +98,7 @@ int process_file(const char *filename, Settings settings)
         }
 
         q = calculate_q(x);
+        values[i] = q;
         difference = fabs(q - previous);
         control = check_control(x, q, previous, i > 0, settings);
         write_record(stdout, i + 1, x, q, difference, i > 0, control);
@@ -124,6 +128,9 @@ int process_file(const char *filename, Settings settings)
            normal, warning, alarm);
     fprintf(output, "Итог: норма=%d, предупреждение=%d, тревога=%d\n",
             normal, warning, alarm);
+    statistics = calculate_statistics(values, STAT_COUNT);
+    write_statistics(stdout, statistics);
+    write_statistics(output, statistics);
     printf("КОНЕЦ. Результаты: report.txt\n");
     fprintf(output, "КОНЕЦ\n");
     if (fclose(output) != 0)
